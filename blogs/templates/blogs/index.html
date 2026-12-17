@@ -1,0 +1,35 @@
+{% extends "blogs/base.html" %}
+
+{% block page_header %}
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3">
+    <div>
+      <h1 class="h2">Blog</h1>
+      <p class="text-muted mb-0">Публикации доступны всем посетителям.</p>
+    </div>
+    {% if user.is_authenticated %}
+      <a class="btn btn-primary" href="{% url 'blogs:new_post' %}">Создать публикацию</a>
+    {% endif %}
+  </div>
+{% endblock page_header %}
+
+{% block content %}
+  {% for post in posts %}
+    <article class="card mb-3">
+      <div class="card-body">
+        <h2 class="h4"><a href="{% url 'blogs:post_detail' post.id %}">{{ post.title }}</a></h2>
+        <p class="text-muted">
+          Автор: {{ post.owner.username }} · {{ post.date_added|date:'d.m.Y H:i' }}
+        </p>
+        <p class="text-break">{{ post.text|truncatechars:280|linebreaksbr }}</p>
+        <div class="d-flex flex-wrap align-items-center">
+          <a class="btn btn-outline-primary btn-sm mr-2 mb-2" href="{% url 'blogs:post_detail' post.id %}">Читать</a>
+          {% if post.owner == user %}
+            <a class="btn btn-outline-secondary btn-sm mb-2" href="{% url 'blogs:edit_post' post.id %}">Редактировать</a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <p class="text-muted">Публикаций пока нет.</p>
+  {% endfor %}
+{% endblock content %}
